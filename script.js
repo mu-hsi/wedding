@@ -101,13 +101,15 @@
       </div>
     </article>`).join("");
 
-  // iPhone/iPad (incl. iPadOS reporting as Mac) -> .ics opens Apple Calendar; everything else -> Google Calendar
+  // Android and iOS (incl. iPadOS reporting as Mac) -> download the .ics file, which the phone opens in its
+  // own calendar (Google Calendar on Android, Apple Calendar on iOS). Desktop -> Google Calendar page.
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(navigator.userAgent);
   document.querySelectorAll("[data-cal]").forEach((b) =>
     b.addEventListener("click", () => {
       const ev = calEvents[b.dataset.cal];
-      if (isIOS) downloadIcs(ev);
+      if (isIOS || isAndroid) downloadIcs(ev);
       else window.open(googleUrl(ev), "_blank", "noopener");
     }));
 
