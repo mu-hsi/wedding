@@ -1,0 +1,259 @@
+(function () {
+  const C = window.WEDDING;
+  const $ = (s, r = document) => r.querySelector(s);
+
+  // ---- Bind text from config ----
+  const derived = {
+    ...C,
+    groomInitial: (C.groomName || "")[0] || "",
+    brideInitial: (C.brideName || "")[0] || ""
+  };
+  document.querySelectorAll("[data-bind]").forEach((el) => {
+    el.textContent = derived[el.dataset.bind] || "";
+  });
+  document.title = `${C.groomShortName || C.groomName} & ${C.brideName} — Wedding Invitation`;
+
+  // ---- Photos ----
+  [["groomPhoto", C.groomPhoto], ["bridePhoto", C.bridePhoto]].forEach(([id, src]) => {
+    if (src) {
+      const el = document.getElementById(id);
+      el.style.backgroundImage = `url("${src}")`;
+      el.classList.add("has-img");
+    }
+  });
+
+  // ---- Events + timeline ----
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // Venue may contain "\n" for line breaks: shown as lines on the page, flattened in calendar text.
+  const br = (s) => esc(s).replace(/\n/g, "<br>");
+  const flat = (s) => String(s).replace(/\s*\n\s*/g, " ");
+  $("#events-list").innerHTML = C.events.map((e, i) => `
+    <article class="event reveal${e.featured ? " featured" : ""}">
+      ${e.featured && e.badge ? `<span class="badge">${esc(e.badge)}</span>` : ""}
+      <p class="label">${i === 0 ? "The Celebration" : "Join Us On"}</p>
+      <h2>${esc(e.title)}</h2>
+      <div class="divider"></div>
+      <dl>
+        <div><dt>Date</dt><dd>${esc(e.date)}</dd></div>
+        <div><dt>Time</dt><dd>${esc(e.time)}</dd></div>
+        <div><dt>Venue</dt><dd>${esc(flat(e.venue))}<small>${esc(e.address)}</small></dd></div>
+      </dl>
+      ${e.mapUrl ? `<a class="btn" href="${esc(e.mapUrl)}" target="_blank" rel="noopener">Get Directions</a>` : ""}
+    </article>`).join("");
+
+  if (C.hideTimeline) {
+    $(".section.tint").remove();
+  } else {
+    $("#timeline").innerHTML = C.events.map((e) => `
+      <li class="reveal"><div class="box">
+        <h3>${esc(e.title)}</h3><p class="t">${esc(e.time)}</p><p class="v">${br(e.venue)}<br>${esc(e.address)}</p>
+      </div></li>`).join("");
+  }
+
+  // ---- Save to calendar ----
+  const toUtcStamp = (local) =>
+    new Date(local + (C.timezoneOffset || "+00:00")).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const icsEscape = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  const calInfo = (e) => ({
+    title: `${e.title} — ${C.groomShortName || C.groomName} & ${C.brideName}`,
+    details: `Wedding of ${C.groomShortName || C.groomName} & ${C.brideName}. ${e.title} at ${flat(e.venue)}.` +
+      `\n\nVenue: ${flat(e.venue)}, ${e.address}` +
+      (e.mapUrl ? `\nGet directions: ${e.mapUrl}` : ""),
+    location: e.calendarLocation || `${flat(e.venue)}, ${e.address}`,
+    mapUrl: e.mapUrl || "",
+    start: toUtcStamp(e.start),
+    end: toUtcStamp(e.end)
+  });
+  const googleUrl = (e) => {
+    const i = calInfo(e);
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+      `&text=${encodeURIComponent(i.title)}&dates=${i.start}/${i.end}` +
+      `&details=${encodeURIComponent(i.details)}&location=${encodeURIComponent(i.location)}`;
+  };
+  function downloadIcs(e) {
+    const i = calInfo(e);
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Wedding Invitation//EN", "CALSCALE:GREGORIAN",
+      "BEGIN:VEVENT",
+      `UID:${i.start}-${e.title.replace(/\s+/g, "").toLowerCase()}@wedding-invitation`,
+      `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`,
+      `DTSTART:${i.start}`, `DTEND:${i.end}`,
+      `SUMMARY:${icsEscape(i.title)}`, `DESCRIPTION:${icsEscape(i.details)}`, `LOCATION:${icsEscape(i.location)}`,
+      ...(i.mapUrl ? [`URL:${i.mapUrl}`] : []),
+      "BEGIN:VALARM", `TRIGGER:-PT${C.reminderMinutes || 60}M`, "ACTION:DISPLAY", `DESCRIPTION:${icsEscape(i.title)}`, "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+    a.download = `${e.title.replace(/\s+/g, "-").toLowerCase()}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const calEvents = C.events.filter((e) => e.start && e.end);
+  $("#calendar-list").innerHTML = calEvents.map((e, idx) => `
+    <article class="cal-card reveal">
+      <h3>${esc(e.title)}</h3>
+      <p class="cal-when">${esc(e.date)}<br>${esc(e.time)}</p>
+      <div class="cal-actions">
+        <button class="btn primary" data-cal="${idx}">Add to Calendar</button>
+      </div>
+    </article>`).join("");
+
+  // iPhone/iPad (incl. iPadOS reporting as Mac) -> .ics opens Apple Calendar; everything else -> Google Calendar
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  document.querySelectorAll("[data-cal]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const ev = calEvents[b.dataset.cal];
+      if (isIOS) downloadIcs(ev);
+      else window.open(googleUrl(ev), "_blank", "noopener");
+    }));
+
+  // ---- Countdown ----
+  const target = new Date(C.countdownTo).getTime();
+  const pad = (n) => String(n).padStart(2, "0");
+  function tick() {
+    let diff = Math.max(0, target - Date.now());
+    const d = Math.floor(diff / 864e5); diff %= 864e5;
+    const h = Math.floor(diff / 36e5); diff %= 36e5;
+    const m = Math.floor(diff / 6e4);
+    const s = Math.floor((diff % 6e4) / 1e3);
+    $("#cd-d").textContent = pad(d);
+    $("#cd-h").textContent = pad(h);
+    $("#cd-m").textContent = pad(m);
+    $("#cd-s").textContent = pad(s);
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // ---- Scroll reveal ----
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+  // ---- Falling petals ----
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const box = $("#petals");
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement("i");
+      p.className = "petal";
+      p.style.left = Math.random() * 100 + "%";
+      p.style.animationDuration = 12 + Math.random() * 12 + "s";
+      p.style.animationDelay = -Math.random() * 20 + "s";
+      p.style.transform = `scale(${0.6 + Math.random() * 0.9})`;
+      box.appendChild(p);
+    }
+  }
+
+  // ---- Toast ----
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  // ---- Share ----
+  $("#shareBtn").addEventListener("click", async () => {
+    const data = { title: document.title, text: "You're invited to our wedding!", url: location.href };
+    if (navigator.share) {
+      try { await navigator.share(data); } catch (_) {}
+    } else {
+      await navigator.clipboard.writeText(location.href);
+      toast("Link copied");
+    }
+  });
+
+  // ---- Music ----
+  const audio = $("#bgm");
+  const musicBtn = $("#musicBtn");
+  if (C.musicUrl) audio.src = C.musicUrl;
+  musicBtn.addEventListener("click", async () => {
+    if (!C.musicUrl) { toast("Add a music file in config.js"); return; }
+    if (audio.paused) {
+      try { await audio.play(); } catch (_) { toast("Music file not found"); }
+    } else {
+      audio.pause();
+    }
+  });
+  audio.addEventListener("play", () => {
+    $("#iconPlay").style.display = "none";
+    $("#iconPause").style.display = "";
+    musicBtn.classList.add("playing");
+  });
+  audio.addEventListener("pause", () => {
+    $("#iconPlay").style.display = "";
+    $("#iconPause").style.display = "none";
+    musicBtn.classList.remove("playing");
+  });
+
+  // ---- RSVP via WhatsApp ----
+  // Collects name (and guest count for "Yes") in a small dialog, then sends the guest
+  // to the Google Form with the answers pre-filled, or to WhatsApp if no form is set.
+  const rsvpDialog = $("#rsvpDialog");
+  const rsvpForm = $("#rsvpForm");
+  const rsvpSubmitBtn = $("#rsvpSubmit");
+  let rsvpAttending = true;
+
+  function rsvp(attending) {
+    rsvpAttending = attending;
+    $("#rsvpTitle").textContent = attending ? "Yes, I'll be there" : "Sorry, I can't make it";
+    $("#rsvpGuestsField").style.display = attending ? "" : "none";
+    rsvpForm.guestName.value = "";
+    rsvpForm.guestCount.value = "1";
+    rsvpForm.guestCount.required = attending;
+    rsvpDialog.showModal();
+    rsvpForm.guestName.focus();
+  }
+
+  $("#rsvpCancel").addEventListener("click", () => rsvpDialog.close());
+
+  rsvpForm.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const name = rsvpForm.guestName.value.trim();
+    const guests = rsvpForm.guestCount.value.trim();
+    if (!name) return;
+
+    const answer = rsvpAttending ? C.rsvpOptions.yes : C.rsvpOptions.no;
+    if (C.rsvpForm && C.rsvpForm.submitUrl) {
+      const e = C.rsvpForm.entries;
+      const body = new URLSearchParams({
+        [`entry.${e.name}`]: name,
+        [`entry.${e.attending}`]: answer
+      });
+      if (rsvpAttending) {
+        body.set(`entry.${e.guests}`, guests);
+        // The guests question sits on page 2 of the form (after the page break), so tell the form both pages were filled.
+        body.set("pageHistory", "0,1");
+      } else {
+        body.set("pageHistory", "0");
+      }
+      rsvpSubmitBtn.disabled = true;
+      try {
+        // Google Forms does not allow reading the response from another site, so this is sent
+        // "no-cors": the form records it, but the page cannot confirm success.
+        await fetch(C.rsvpForm.submitUrl, { method: "POST", mode: "no-cors", body });
+        rsvpDialog.close();
+        toast("Thank you! Your response has been sent.");
+      } catch (_) {
+        toast("Could not send. Please check your connection and try again.");
+      } finally {
+        rsvpSubmitBtn.disabled = false;
+      }
+      return;
+    }
+
+    rsvpDialog.close();
+    const msg = rsvpAttending
+      ? `Assalamu Alaikum, this is ${name}. I will be attending the wedding of ${C.groomShortName || C.groomName} & ${C.brideName} with ${guests} guest(s), in shaa Allah.`
+      : `Assalamu Alaikum, this is ${name}. Sorry, I won't be able to make it to the wedding of ${C.groomShortName || C.groomName} & ${C.brideName}. Wishing you all the best.`;
+    window.open(`https://wa.me/${C.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  });
+  $("#rsvpYes").addEventListener("click", () => rsvp(true));
+  $("#rsvpNo").addEventListener("click", () => rsvp(false));
+})();
