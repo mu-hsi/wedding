@@ -27,6 +27,7 @@ body {
 .hero {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh; /* true visible height on phones (address bar aware) */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -276,3 +277,61 @@ body {
   .reveal { opacity: 1; transform: none; transition: none; }
   .scroll-down { animation: none; }
 }
+
+/* ---------- Mobile ---------- */
+img, svg { max-width: 100%; }
+.hero::before { background-position: center 35%; }
+.hero { padding: 96px 20px 110px; }
+.hero-content { max-width: 100%; }
+.bismillah { font-size: 30px; }
+.name { font-size: clamp(2.8rem, 13vw, 6rem); }
+.amp { font-size: 1.6rem; }
+.hero-sub { font-size: 14px; padding: 0 8px; }
+
+@media (max-width: 600px) {
+  .section { padding: 68px 20px; }
+  .title { font-size: 2.1rem; }
+  .lead { font-size: 15px; }
+  .couple-grid { gap: 44px; }
+  .photo { width: 170px; }
+  .person h3 { font-size: 1.75rem; }
+
+  /* events */
+  .event, .event.featured { padding: 44px 20px; }
+  .event h2, .event.featured h2 { font-size: 2.2rem; }
+  .event.featured { max-width: 100%; }
+  .event .btn { width: 100%; }
+  .event dd { font-size: 15px; }
+
+  /* timeline: single column, dots on the left */
+  .timeline { margin: 40px 0 0 6px; max-width: none; }
+  .timeline::before { left: 6px; }
+  .timeline li { padding: 0 0 36px 30px; }
+  .timeline li::before { left: 6px; }
+  .timeline .box, .timeline li:nth-child(odd) .box, .timeline li:nth-child(even) .box {
+    width: 100%; margin: 0; text-align: left;
+  }
+  .timeline h3 { font-size: 1.5rem; }
+
+  /* calendar + RSVP */
+  .cal-card { padding: 30px 20px; }
+  .cal-card h3 { font-size: 1.7rem; }
+  .rsvp-buttons { flex-direction: column; align-items: stretch; padding: 0 8px; }
+  .rsvp-buttons .btn { width: 100%; }
+
+  /* floating buttons: keep them clear of content */
+  .fab { width: 46px; height: 46px; bottom: 16px; }
+  .fab.left { left: 16px; }
+  .fab.right { right: 16px; }
+  .toast { bottom: 76px; max-width: calc(100vw - 32px); text-align: center; }
+  .footer { padding: 72px 20px 120px; }
+}
+
+@media (max-width: 380px) {
+  .countdown div { width: 44%; }
+  .countdown b { font-size: 2.8rem; }
+  .btn { padding: 13px 24px; }
+}
+
+/* iOS zooms into inputs smaller than 16px; keep the form readable without zoom */
+.rsvp-field input { font-size: 16px; }
