@@ -196,12 +196,24 @@
     const b = e.target.closest(".btn, .fab, .rsvp-close");
     if (!b) return;
     b.classList.add("is-pressed");
-    setTimeout(() => { b.classList.remove("is-pressed"); b.blur(); }, 220);
+    if (b.matches('a[target="_blank"]')) {
+      // Opens another app/tab (Get Directions): stay coloured while the guest is away and reset when
+      // they come back. If nothing opened (page never hidden), reset after a few seconds anyway.
+      let left = false;
+      const markLeft = () => { if (document.visibilityState === "hidden") left = true; };
+      document.addEventListener("visibilitychange", markLeft);
+      setTimeout(() => {
+        document.removeEventListener("visibilitychange", markLeft);
+        if (!left) { b.classList.remove("is-pressed"); b.blur(); }
+      }, 4000);
+    } else {
+      setTimeout(() => { b.classList.remove("is-pressed"); b.blur(); }, 220);
+    }
   }, true);
   // coming back from the map / calendar / download: make sure nothing is left filled
   // (run again shortly after returning, because the browser can restore focus to the button a moment later)
   const clearSoon = () => { clearPressed(); setTimeout(clearPressed, 300); };
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") clearSoon(); else clearPressed(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") clearSoon(); });
   addEventListener("pageshow", clearSoon);
   addEventListener("focus", clearSoon);
 
