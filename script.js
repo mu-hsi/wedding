@@ -111,6 +111,8 @@
       const ev = calEvents[b.dataset.cal];
       if (isIOS || isAndroid) downloadIcs(ev);
       else window.open(googleUrl(ev), "_blank", "noopener");
+      // The download keeps the user on the page (no "come back" event), so reset the button ourselves.
+      [250, 1000].forEach((ms) => setTimeout(() => { b.classList.remove("is-pressed"); b.blur(); }, ms));
     }));
 
   // ---- Countdown ----
@@ -176,22 +178,32 @@
   // ---- Touch screens: quick colour flash on tap, then straight back to normal ----
   // Phones keep a tapped button "pressed"/focused (especially when it opens a download or a new tab),
   // so on touch screens the CSS ignores :active/:focus and uses this short-lived .is-pressed class instead.
-  if (matchMedia("(hover: none)").matches) {
-    const clearPressed = () => {
-      document.querySelectorAll(".is-pressed").forEach((x) => x.classList.remove("is-pressed"));
-      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    };
-    document.addEventListener("click", (e) => {
-      const b = e.target.closest(".btn, .fab, .rsvp-close");
-      if (!b) return;
-      b.classList.add("is-pressed");
-      setTimeout(() => { b.classList.remove("is-pressed"); b.blur(); }, 220);
-    }, true);
-    // coming back from the map / calendar / download: make sure nothing is left filled
-    document.addEventListener("visibilitychange", clearPressed);
-    addEventListener("pageshow", clearPressed);
-    addEventListener("focus", clearPressed);
-  }
+  // Some phones claim to support hover, so detect an actual finger tap instead of trusting the media query.
+  const root = document.documentElement;
+  if (matchMedia("(hover: none)").matches) root.classList.add("is-touch");
+  addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch" || e.pointerType === "pen") root.classList.add("is-touch");
+  }, { capture: true, passive: true });
+
+  const clearPressed = () => {
+    document.querySelectorAll(".is-pressed").forEach((x) => x.classList.remove("is-pressed"));
+    if (root.classList.contains("is-touch") && document.activeElement && document.activeElement.blur) {
+      document.activeElement.blur();
+    }
+  };
+  document.addEventListener("click", (e) => {
+    if (!root.classList.contains("is-touch")) return;
+    const b = e.target.closest(".btn, .fab, .rsvp-close");
+    if (!b) return;
+    b.classList.add("is-pressed");
+    setTimeout(() => { b.classList.remove("is-pressed"); b.blur(); }, 220);
+  }, true);
+  // coming back from the map / calendar / download: make sure nothing is left filled
+  // (run again shortly after returning, because the browser can restore focus to the button a moment later)
+  const clearSoon = () => { clearPressed(); setTimeout(clearPressed, 300); };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") clearSoon(); else clearPressed(); });
+  addEventListener("pageshow", clearSoon);
+  addEventListener("focus", clearSoon);
 
   // ---- Toast ----
   function toast(msg) {
