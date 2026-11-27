@@ -173,6 +173,26 @@
   addEventListener("resize", queueFabs);
   updateFabs();
 
+  // ---- Touch screens: quick colour flash on tap, then straight back to normal ----
+  // Phones keep a tapped button "pressed"/focused (especially when it opens a download or a new tab),
+  // so on touch screens the CSS ignores :active/:focus and uses this short-lived .is-pressed class instead.
+  if (matchMedia("(hover: none)").matches) {
+    const clearPressed = () => {
+      document.querySelectorAll(".is-pressed").forEach((x) => x.classList.remove("is-pressed"));
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    };
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest(".btn, .fab, .rsvp-close");
+      if (!b) return;
+      b.classList.add("is-pressed");
+      setTimeout(() => { b.classList.remove("is-pressed"); b.blur(); }, 220);
+    }, true);
+    // coming back from the map / calendar / download: make sure nothing is left filled
+    document.addEventListener("visibilitychange", clearPressed);
+    addEventListener("pageshow", clearPressed);
+    addEventListener("focus", clearPressed);
+  }
+
   // ---- Toast ----
   function toast(msg) {
     const t = $("#toast");
@@ -221,6 +241,7 @@
     $("#rsvpTitle").textContent = attending ? "Yes, I'll be there" : "Sorry, I can't make it";
     $("#rsvpGuestsField").style.display = attending ? "" : "none";
     rsvpForm.guestName.value = "";
+    rsvpForm.guestName.setCustomValidity("");
     rsvpForm.guestCount.value = "1";
     rsvpForm.guestCount.required = attending;
     rsvpDialog.showModal();
@@ -229,11 +250,22 @@
 
   $("#rsvpCancel").addEventListener("click", () => rsvpDialog.close());
 
+  // Name must be text: letters from any language, spaces, dots, apostrophes and hyphens (2-80 characters).
+  const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]{1,79}$/u;
+  function checkName() {
+    const ok = NAME_RE.test(rsvpForm.guestName.value.trim());
+    rsvpForm.guestName.setCustomValidity(
+      ok ? "" : "Please enter your name using letters only (no numbers or symbols)."
+    );
+    return ok;
+  }
+  rsvpForm.guestName.addEventListener("input", checkName);
+
   rsvpForm.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const name = rsvpForm.guestName.value.trim();
     const guests = rsvpForm.guestCount.value.trim();
-    if (!name) return;
+    if (!name || !checkName()) { rsvpForm.reportValidity(); return; }
 
     const answer = rsvpAttending ? C.rsvpOptions.yes : C.rsvpOptions.no;
     if (C.rsvpForm && C.rsvpForm.submitUrl) {

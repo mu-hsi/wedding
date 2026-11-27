@@ -414,3 +414,32 @@ img, svg { max-width: 100%; }
   .fab:hover { background: var(--green); color: #fff; border-color: var(--green); transform: scale(1.08); }
   .fab.on-dark:hover { background: var(--gold); color: #fff; border-color: var(--gold-dark); }
 }
+
+/* No grey tap square on phones, and no stuck focus outline after a tap */
+a, button { -webkit-tap-highlight-color: transparent; }
+.btn:focus:not(:focus-visible), .fab:focus:not(:focus-visible), .rsvp-close:focus:not(:focus-visible) { outline: none; }
+
+/* Touch screens: ignore sticky :active/:focus fills; the script adds .is-pressed for a ~0.2s flash instead */
+@media (hover: none) {
+  .btn:active, .btn:focus, .btn:focus-visible {
+    background: rgba(255, 255, 255, 0.14) !important; color: var(--green) !important;
+    border-color: var(--green) !important; transform: none !important;
+  }
+  .event .btn:active, .event .btn:focus, .event .btn:focus-visible {
+    color: var(--gold-dark) !important; border-color: var(--gold) !important;
+  }
+  .fab:not(.playing):active, .fab:not(.playing):focus, .fab:not(.playing):focus-visible {
+    background: rgba(248, 245, 237, 0.45) !important; color: var(--green) !important;
+    border-color: rgba(198, 161, 91, 0.85) !important; transform: none !important;
+  }
+  .fab.on-dark:not(.playing):active, .fab.on-dark:not(.playing):focus, .fab.on-dark:not(.playing):focus-visible {
+    background: rgba(248, 245, 237, 0.82) !important; border-color: var(--gold) !important;
+  }
+  .rsvp-close:active, .rsvp-close:focus, .rsvp-close:focus-visible { background: transparent !important; color: var(--green) !important; }
+
+  .btn.is-pressed { background: var(--green) !important; color: #fff !important; border-color: var(--green) !important; }
+  .event .btn.is-pressed { background: var(--gold) !important; color: #fff !important; border-color: var(--gold) !important; }
+  .fab.fab.is-pressed { background: var(--green) !important; color: #fff !important; border-color: var(--green) !important; }
+  .fab.fab.on-dark.is-pressed { background: var(--gold) !important; color: #fff !important; border-color: var(--gold-dark) !important; }
+  .rsvp-close.is-pressed { background: var(--green) !important; color: #fff !important; }
+}
