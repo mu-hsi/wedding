@@ -152,6 +152,27 @@
     }
   }
 
+  // ---- Floating buttons: switch look when they sit over a dark (green) section ----
+  const fabs = document.querySelectorAll(".fab");
+  const darkBlocks = Array.from(document.querySelectorAll(".section.dark, .footer"));
+  let fabQueued = false;
+  function updateFabs() {
+    fabQueued = false;
+    fabs.forEach((f) => {
+      const r = f.getBoundingClientRect();
+      const y = r.top + r.height / 2;
+      const over = darkBlocks.some((d) => {
+        const b = d.getBoundingClientRect();
+        return b.top <= y && b.bottom >= y;
+      });
+      f.classList.toggle("on-dark", over);
+    });
+  }
+  const queueFabs = () => { if (!fabQueued) { fabQueued = true; requestAnimationFrame(updateFabs); } };
+  addEventListener("scroll", queueFabs, { passive: true });
+  addEventListener("resize", queueFabs);
+  updateFabs();
+
   // ---- Toast ----
   function toast(msg) {
     const t = $("#toast");
@@ -183,16 +204,9 @@
       audio.pause();
     }
   });
-  audio.addEventListener("play", () => {
-    $("#iconPlay").style.display = "none";
-    $("#iconPause").style.display = "";
-    musicBtn.classList.add("playing");
-  });
-  audio.addEventListener("pause", () => {
-    $("#iconPlay").style.display = "";
-    $("#iconPause").style.display = "none";
-    musicBtn.classList.remove("playing");
-  });
+  // Note icon when paused, dancing bars when playing (CSS switches on the "playing" class)
+  audio.addEventListener("play", () => musicBtn.classList.add("playing"));
+  audio.addEventListener("pause", () => musicBtn.classList.remove("playing"));
 
   // ---- RSVP via WhatsApp ----
   // Collects name (and guest count for "Yes") in a small dialog, then sends the guest
