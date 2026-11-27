@@ -180,35 +180,51 @@
   // so on touch screens the CSS ignores :active/:focus and uses this short-lived .is-pressed class instead.
   // Some phones claim to support hover, so detect an actual finger tap instead of trusting the media query.
   const root = document.documentElement;
+  const PRESSABLE = ".btn, .fab, .rsvp-close";
   if (matchMedia("(hover: none)").matches) root.classList.add("is-touch");
-  addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "touch" || e.pointerType === "pen") root.classList.add("is-touch");
-  }, { capture: true, passive: true });
 
+  const release = (b) => { delete b.dataset.keep; b.classList.remove("is-pressed"); b.blur(); };
   const clearPressed = () => {
-    document.querySelectorAll(".is-pressed").forEach((x) => x.classList.remove("is-pressed"));
+    document.querySelectorAll(".is-pressed").forEach(release);
     if (root.classList.contains("is-touch") && document.activeElement && document.activeElement.blur) {
       document.activeElement.blur();
     }
   };
+
+  // Colour the button the moment the finger touches it, so it is visible even when the tap
+  // immediately opens Maps or the RSVP form.
+  addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
+    root.classList.add("is-touch");
+    const b = e.target.closest(PRESSABLE);
+    if (b) b.classList.add("is-pressed");
+  }, { capture: true, passive: true });
+  // finger lifted: let go shortly after (unless the tap opened Maps, handled in the click below)
+  addEventListener("pointerup", (e) => {
+    if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
+    const b = e.target.closest(PRESSABLE);
+    if (b) setTimeout(() => { if (!b.dataset.keep) release(b); }, 250);
+  }, { capture: true, passive: true });
+  // the page started scrolling instead of a tap: drop the colour straight away
+  addEventListener("pointercancel", () => {
+    document.querySelectorAll(".is-pressed").forEach((b) => { if (!b.dataset.keep) release(b); });
+  }, { capture: true, passive: true });
+
   document.addEventListener("click", (e) => {
     if (!root.classList.contains("is-touch")) return;
-    const b = e.target.closest(".btn, .fab, .rsvp-close");
-    if (!b) return;
+    const b = e.target.closest(PRESSABLE);
+    if (!b || !b.matches('a[target="_blank"]')) return;
+    // Opens another app/tab (Get Directions): stay coloured while the guest is away and reset when
+    // they come back. If nothing opened (page never hidden), reset after a few seconds anyway.
     b.classList.add("is-pressed");
-    if (b.matches('a[target="_blank"]')) {
-      // Opens another app/tab (Get Directions): stay coloured while the guest is away and reset when
-      // they come back. If nothing opened (page never hidden), reset after a few seconds anyway.
-      let left = false;
-      const markLeft = () => { if (document.visibilityState === "hidden") left = true; };
-      document.addEventListener("visibilitychange", markLeft);
-      setTimeout(() => {
-        document.removeEventListener("visibilitychange", markLeft);
-        if (!left) { b.classList.remove("is-pressed"); b.blur(); }
-      }, 4000);
-    } else {
-      setTimeout(() => { b.classList.remove("is-pressed"); b.blur(); }, 220);
-    }
+    b.dataset.keep = "1";
+    let left = false;
+    const markLeft = () => { if (document.visibilityState === "hidden") left = true; };
+    document.addEventListener("visibilitychange", markLeft);
+    setTimeout(() => {
+      document.removeEventListener("visibilitychange", markLeft);
+      if (!left) release(b);
+    }, 4000);
   }, true);
   // coming back from the map / calendar / download: make sure nothing is left filled
   // (run again shortly after returning, because the browser can restore focus to the button a moment later)
