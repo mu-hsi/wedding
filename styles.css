@@ -305,6 +305,10 @@ body {
 }
 
 /* ---------- Mobile ---------- */
+/* venue line break on event cards: hidden on desktop (single line), shown on phones */
+.mob-br { display: none; }
+@media (max-width: 600px) { .mob-br { display: inline; } }
+
 img, svg { max-width: 100%; }
 .hero::before { background-position: center 35%; }
 .hero { padding: 96px 20px 110px; }

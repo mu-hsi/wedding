@@ -26,6 +26,8 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   // Venue may contain "\n" for line breaks: shown as lines on the page, flattened in calendar text.
   const br = (s) => esc(s).replace(/\n/g, "<br>");
+  // Event cards: one line on desktop; on phones the break after "Church Hall," is shown (see .mob-br in CSS)
+  const venueLines = (s) => String(s).split(/\s*\n\s*/).map(esc).join(' <br class="mob-br">');
   const flat = (s) => String(s).replace(/\s*\n\s*/g, " ");
   $("#events-list").innerHTML = C.events.map((e, i) => `
     <article class="event reveal${e.featured ? " featured" : ""}">
@@ -36,7 +38,7 @@
       <dl>
         <div><dt>Date</dt><dd>${esc(e.date)}</dd></div>
         <div><dt>Time</dt><dd>${esc(e.time)}</dd></div>
-        <div><dt>Venue</dt><dd>${esc(flat(e.venue))}<small>${esc(e.address)}</small></dd></div>
+        <div><dt>Venue</dt><dd>${venueLines(e.venue)}<small>${esc(e.address)}</small></dd></div>
       </dl>
       ${e.mapUrl ? `<a class="btn" href="${esc(e.mapUrl)}" target="_blank" rel="noopener">Get Directions</a>` : ""}
     </article>`).join("");
