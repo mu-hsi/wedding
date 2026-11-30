@@ -295,7 +295,7 @@
   function checkName() {
     const ok = NAME_RE.test(rsvpForm.guestName.value.trim());
     rsvpForm.guestName.setCustomValidity(
-      ok ? "" : "Please enter your name using letters only (no numbers or symbols)."
+      ok ? "" : "Please enter a valid Name"
     );
     return ok;
   }
