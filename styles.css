@@ -322,7 +322,8 @@ img, svg { max-width: 100%; }
 .amp { font-size: 1.6rem; }
 /* hero blessing: two centred lines on phones only (newline in config.heroBlessing); tighter name spacing */
 @media (max-width: 600px) {
-  .eyebrow { white-space: pre-line; line-height: 1.5; margin-bottom: 10px; }
+  .hero-content { transform: translateY(-20px); } /* lift the block a little so the top content sits higher */
+  .eyebrow { white-space: pre-line; line-height: 1.5; margin-bottom: 26px; }
   .name { margin-top: 0; line-height: 1.1; }
   .amp { margin: 2px 0; line-height: 1; }
 }
