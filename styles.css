@@ -320,6 +320,12 @@ img, svg { max-width: 100%; }
 .hero-content { max-width: 100%; }
 .name { font-size: clamp(2.8rem, 13vw, 6rem); }
 .amp { font-size: 1.6rem; }
+/* hero blessing: two centred lines on phones only (newline in config.heroBlessing); tighter name spacing */
+@media (max-width: 600px) {
+  .eyebrow { white-space: pre-line; line-height: 1.5; margin-bottom: 10px; }
+  .name { margin-top: 0; line-height: 1.1; }
+  .amp { margin: 2px 0; line-height: 1; }
+}
 .hero-sub { font-size: 14px; padding: 0 8px; }
 
 @media (max-width: 600px) {
