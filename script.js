@@ -245,11 +245,12 @@
 
   // ---- Share ----
   $("#shareBtn").addEventListener("click", async () => {
-    const data = { title: document.title, text: "You're invited to our wedding!", url: location.href };
+    const shareUrl = location.origin + location.pathname;
+    const data = { title: document.title, text: "You're invited to our wedding!", url: shareUrl };
     if (navigator.share) {
       try { await navigator.share(data); } catch (_) {}
     } else {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(shareUrl);
       toast("Link copied");
     }
   });

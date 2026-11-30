@@ -305,6 +305,11 @@ body {
 }
 
 /* ---------- Mobile ---------- */
+/* portrait hero image for phones (flowers and arch fill the tall screen) */
+@media (max-width: 600px) {
+  .hero::before { background-image: url("assets/hero-background-mobile.png"); background-position: center top; }
+}
+
 /* venue line break on event cards: hidden on desktop (single line), shown on phones */
 .mob-br { display: none; }
 @media (max-width: 600px) { .mob-br { display: inline; } }
