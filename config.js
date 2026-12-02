@@ -12,9 +12,9 @@ window.WEDDING = {
   bridePhoto: "assets/bride.jpeg",
 
   groomParents: "Hussain & Misiriya",
-  groomAddress: "Achath House",
-  brideParents: "Shameer & Shameena",
-  brideAddress: "House name, Place, Post, District",
+  groomAddress: "Achath House, Muvattupuzha, Ernakulam",
+  brideParents: "Muhammed KP & Shameena",
+  brideAddress: "Kottekkudi House, Muvattupuzha, Ernakulam",
 
   quoteTitle: "In the name of Allah, the Most Gracious, the Most Merciful",
   quoteText: "With immense joy and gratitude, we invite you to join us as we begin this beautiful journey together.",
@@ -36,7 +36,7 @@ window.WEDDING = {
       time: "11:00 AM",
       start: "2027-01-03T11:00:00",   // used for Save to Calendar
       end: "2027-01-03T13:00:00",     // end time is an assumption (2 hours); change as needed
-      venue: "Church Hall,\nSt. Maximilian Kolbe Church",
+      venue: "St. Maximilian Kolbe Church Hall",
       address: "East Vazhappilly, Muvattupuzha",
       // Location text used in calendar invites. Matches the Google Maps listing name so the map preview picks the church.
       calendarLocation: "St. Maximilian Kolbe Church, East Vazhappilly",
@@ -49,7 +49,7 @@ window.WEDDING = {
       time: "6:00 PM to 9:00 PM",
       start: "2027-01-03T18:00:00",
       end: "2027-01-03T21:00:00",
-      venue: "Church Hall,\nSt. Maximilian Kolbe Church",
+      venue: "St. Maximilian Kolbe Church Hall",
       address: "East Vazhappilly, Muvattupuzha",
       // Location text used in calendar invites. Matches the Google Maps listing name so the map preview picks the church.
       calendarLocation: "St. Maximilian Kolbe Church, East Vazhappilly",
