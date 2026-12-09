@@ -21,7 +21,7 @@ window.WEDDING = {
   quoteText: "With immense joy and gratitude, we invite you to join us as we begin this beautiful journey together.",
 
   // Countdown target (local time of the viewer). ISO format: YYYY-MM-DDTHH:mm:ss
-  countdownTo: "2027-01-03T11:00:00",
+  countdownTo: "2027-01-03T11:30:00",
 
   // Time zone of the event, used for calendar entries (India = "+05:30").
   timezoneOffset: "+05:30",
@@ -34,8 +34,8 @@ window.WEDDING = {
       title: "Nikkah",
       featured: true,
       date: "Sunday, January 3, 2027",
-      time: "11:00 AM",
-      start: "2027-01-03T11:00:00",   // used for Save to Calendar
+      time: "11:30 AM",
+      start: "2027-01-03T11:30:00",   // used for Save to Calendar
       end: "2027-01-03T13:00:00",     // end time is an assumption (2 hours); change as needed
       venue: "St. Maximilian Kolbe Church Hall",
       address: "East Vazhappilly, Muvattupuzha",
