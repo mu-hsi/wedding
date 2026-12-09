@@ -9,7 +9,7 @@ window.WEDDING = {
   heroSubtitle: "Together with our families, we invite you to celebrate our wedding.",
 
   // Optional photos: put files in /assets and set the path, e.g. "assets/groom.jpg". Leave "" to show initials.
-  groomPhoto: "assets/groom.jpeg?v=2026120901",
+  groomPhoto: "assets/groom.jpeg?v=2026120907",
   bridePhoto: "assets/bride.jpeg",
 
   groomParents: "Hussain & Misiriya",
