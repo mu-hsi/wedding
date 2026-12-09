@@ -318,8 +318,8 @@ img, svg { max-width: 100%; }
 .hero::before { background-position: center 35%; }
 .hero { padding: 96px 20px 110px; }
 .hero-content { max-width: 100%; }
-.name { font-size: clamp(2.8rem, 13vw, 6rem); }
-.amp { font-size: 1.6rem; }
+.name { font-size: clamp(3.3rem, 15.5vw, 7rem); }
+.amp { font-size: 1.9rem; }
 /* hero blessing: two centred lines on phones only (newline in config.heroBlessing); tighter name spacing */
 @media (max-width: 600px) {
   .hero-content { transform: translateY(-20px); } /* lift the block a little so the top content sits higher */

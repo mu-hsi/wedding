@@ -36,7 +36,7 @@ window.WEDDING = {
       date: "Sunday, January 3, 2027",
       time: "11:30 AM",
       start: "2027-01-03T11:30:00",   // used for Save to Calendar
-      end: "2027-01-03T13:00:00",     // end time is an assumption (2 hours); change as needed
+      end: "2027-01-03T13:30:00",     // Nikkah end time
       venue: "St. Maximilian Kolbe Church Hall",
       address: "East Vazhappilly, Muvattupuzha",
       // Location text used in calendar invites. Matches the Google Maps listing name so the map preview picks the church.
