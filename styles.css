@@ -63,7 +63,7 @@ body {
   margin-top: 18px;
 }
 .amp { display: block; font-family: var(--serif); font-size: 2rem; color: var(--gold); margin-top: 18px; }
-.hero-sub { margin: 28px auto 0; max-width: 380px; font-size: 14.5px; font-weight: 400; color: #3d4a43; }
+.hero-sub { margin: 28px auto 0; max-width: 380px; font-size: 14.5px; font-weight: 400; color: #3d4a43; white-space: pre-line; }
 .scroll-down {
   position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
   color: var(--green); animation: bob 2s ease-in-out infinite;
