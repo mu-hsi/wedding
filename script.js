@@ -11,7 +11,7 @@
   document.querySelectorAll("[data-bind]").forEach((el) => {
     el.textContent = derived[el.dataset.bind] || "";
   });
-  document.title = `${C.groomShortName || C.groomName} & ${C.brideName} — Wedding Invitation`;
+  document.title = `${C.groomShortName || C.groomName} & ${C.brideShortName || C.brideName} — Wedding Invitation`;
 
   // ---- Photos ----
   [["groomPhoto", C.groomPhoto], ["bridePhoto", C.bridePhoto]].forEach(([id, src]) => {

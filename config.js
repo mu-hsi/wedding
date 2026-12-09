@@ -1,7 +1,8 @@
 // Edit everything about your invitation here. No other file needs to change.
 window.WEDDING = {
   groomName: "Mohammed Muhsin A",
-  brideName: "Nooha",
+  brideName: "Noohamol KM",
+  brideShortName: "Nooha", // used in the hero and page title
   groomShortName: "Muhsin", // used in the "With Love" footer only
 
   heroBlessing: "With the blessings of Allah\nand the love of our families",
