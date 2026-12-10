@@ -185,13 +185,22 @@ body {
 .timeline .box { width: 46%; }
 .timeline li:nth-child(odd) .box { margin-right: auto; text-align: right; }
 .timeline li:nth-child(even) .box { margin-left: auto; text-align: left; }
+/* highlighted event (Reception): tinted gold card and a larger dot */
+.timeline li.hl .box {
+  background: linear-gradient(rgba(255, 252, 244, 0.9), rgba(255, 252, 244, 0.9)), url("assets/event-card-background.png") center / cover no-repeat;
+  border: 1px solid var(--gold); border-radius: 18px; padding: 22px 24px;
+  box-shadow: 0 14px 34px rgba(160, 130, 77, 0.22);
+}
+.timeline li.hl .box h3 { color: var(--gold-dark); }
+.timeline li.hl::before { width: 16px; height: 16px; top: 6px; background: var(--gold-dark); box-shadow: 0 0 0 6px rgba(198, 161, 91, 0.22); }
 .timeline h3 { font-family: var(--serif); font-size: 1.7rem; color: var(--green); }
 .timeline .t { font-weight: 500; color: var(--gold-dark); }
 .timeline .v { font-size: 14px; color: var(--muted); }
 
 /* ---------- Save to calendar ---------- */
 .cal-grid { display: grid; gap: 24px; max-width: 760px; margin: 48px auto 0; }
-@media (min-width: 720px) { .cal-grid { grid-template-columns: 1fr 1fr; } }
+/* wide screens: cards sit side by side and stay centred, even when only one card is shown */
+@media (min-width: 720px) { .cal-grid { grid-template-columns: repeat(auto-fit, minmax(0, 340px)); justify-content: center; } }
 .cal-card {
   position: relative;
   padding: 36px 24px; border-radius: 20px;

@@ -32,6 +32,7 @@ window.WEDDING = {
   events: [
     {
       title: "Nikkah",
+      showCard: false,                // hides the Nikkah event card (set to true to show it again)
       featured: true,
       date: "Sunday, January 3, 2027",
       time: "11:30 AM",

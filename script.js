@@ -29,7 +29,7 @@
   // Event cards: one line on desktop; on phones the break after "Church Hall," is shown (see .mob-br in CSS)
   const venueLines = (s) => String(s).split(/\s*\n\s*/).map(esc).join(' <br class="mob-br">');
   const flat = (s) => String(s).replace(/\s*\n\s*/g, " ");
-  $("#events-list").innerHTML = C.events.map((e, i) => `
+  $("#events-list").innerHTML = C.events.map((e, i) => e.showCard === false ? "" : `
     <article class="event reveal${e.featured ? " featured" : ""}">
       ${e.featured && e.badge ? `<span class="badge">${esc(e.badge)}</span>` : ""}
       <p class="label">${i === 0 ? "The Celebration" : "Join Us On"}</p>
@@ -47,7 +47,7 @@
     $(".section.tint").remove();
   } else {
     $("#timeline").innerHTML = C.events.map((e) => `
-      <li class="reveal"><div class="box">
+      <li class="reveal${e.highlight ? " hl" : ""}"><div class="box">
         <h3>${esc(e.title)}</h3><p class="t">${esc(e.time)}</p><p class="v">${br(e.venue)}<br>${esc(e.address)}</p>
       </div></li>`).join("");
   }
@@ -93,7 +93,7 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  const calEvents = C.events.filter((e) => e.start && e.end);
+  const calEvents = C.events.filter((e) => e.start && e.end && e.showCard !== false);
   $("#calendar-list").innerHTML = calEvents.map((e, idx) => `
     <article class="cal-card reveal">
       <h3>${esc(e.title)}</h3>
