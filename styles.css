@@ -13,8 +13,9 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; touch-action: pan-y; }
 body {
+  touch-action: pan-y;
   font-family: var(--sans);
   font-weight: 300;
   color: var(--text);
